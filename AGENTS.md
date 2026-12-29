@@ -1,8 +1,8 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 ## Project overview
 
-This is a C# project targeting .NET 10.
+**AStarNet** is a C# project targeting .NET 10. The solution file is `AStarNet.sln`.
 
 Before making changes, inspect the existing project structure, architecture, and code conventions.
 
@@ -36,13 +36,18 @@ Before making changes, inspect the existing project structure, architecture, and
 - Avoid unnecessary abstractions.
 - Follow the formatting and organization used by existing files.
 
-- Prioritize correctness first, then meaningful performance improvements, then aesthetic elegance.
+### Performance and readability
+
+- Prioritize correctness, then meaningful performance improvements, then readability.
 - When multiple correct solutions are available, prefer the one with lower computational and memory overhead, provided that the improvement is meaningful and does not significantly reduce readability.
 - After performance requirements are satisfied, make the implementation as clear and readable as possible.
 - Avoid premature or speculative micro-optimizations that make the code harder to understand without a meaningful benefit.
 - Avoid overly complex inline expressions.
 - Split long expressions, deeply nested calls, and complex conditions into clearly named intermediate variables or helper methods.
-- Always qualify instance members with `this.`.
+
+### Member access, types, and collections
+
+- Qualify access to members of the current instance with `this.`.
 - Prefer explicit type declarations over `var` when the type is short and immediately readable.
 - Use `var` only when the resulting type remains obvious from the assignment expression.
 - Do not use `var` for primitive types or other simple types.
@@ -60,7 +65,10 @@ Before making changes, inspect the existing project structure, architecture, and
   Preserve explicit arrays, lists, iterators, and other representations when that distinction is part of a test.
 - Treat analyzer suggestions for collection expressions as prompts for review, not as required changes.
 
-- Before changing an existing type between `class`, `record class`, `struct`, or `record struct`, explain the reason and ask for explicit confirmation.
+### Type declarations and constructors
+
+- Before converting an existing type from one of the following forms to another, explain why and ask for explicit
+  confirmation: `class`, `record class`, `struct`, or `record struct`.
 - Do not use primary constructors.
 - Use traditional constructor declarations with an explicit constructor body.
 
@@ -81,7 +89,7 @@ When a class is large enough to benefit from regions, use the following order:
 11. Nested types
 
 Within the fields section, place static fields before instance fields. Within each method section, place static methods
-before instance methods when this improves readability; do not split them into separate regions solely for ordering.
+before instance methods when this improves readability. Do not split them into separate regions solely for ordering.
 
 Do not add empty regions.
 
@@ -93,14 +101,16 @@ After making changes:
 2. Assess whether a build is warranted based on the scope and risk of the changes.
 3. Tell the user when a build is recommended and briefly explain why.
 4. Run the build only after receiving explicit confirmation from the user.
-5. When a build is confirmed, restore dependencies if necessary, build the entire solution, and run the relevant
-   existing tests unless the user requests a narrower validation scope.
-6. After the confirmed build and tests, run both of the following read-only analyzer checks unless the user requests a
-   narrower validation scope:
+5. When a build is confirmed, identify the solution file (`.sln` or `.slnx`). If no solution exists, use the relevant
+   project files (`.csproj`). Restore dependencies if necessary, build the entire solution or the selected projects,
+   and run the relevant existing tests unless the user requests a narrower validation scope.
+6. After the confirmed build and tests, run both read-only checks below unless the user requests a narrower scope.
+   Set `$targetPath` to the actual solution or project path. For multiple projects without a solution, repeat the
+   checks for each project.
 
    ```powershell
-   dotnet format style AStarNet.sln --verify-no-changes --severity info --no-restore --verbosity normal
-   dotnet format analyzers AStarNet.sln --verify-no-changes --severity info --no-restore --verbosity normal
+   dotnet format style "$targetPath" --verify-no-changes --severity info --no-restore --verbosity normal
+   dotnet format analyzers "$targetPath" --verify-no-changes --severity info --no-restore --verbosity normal
    ```
 
    These commands can return a nonzero exit code when they find applicable changes. Do not apply their suggested
